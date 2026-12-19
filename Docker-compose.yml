@@ -1,0 +1,23 @@
+services:
+  apachecont:
+    image: nginx
+    hostname: aryan
+    container_name: aryanapp
+    ports:
+      - 7070:80
+    volumes:
+      - nginxvol:/usr/share/nginx/html
+
+  ipstdb:
+    image: mysql
+    container_name: ipstdbser
+    environment:
+      MYSQL_ROOT_PASSWORD: 123
+      MYSQL_DATABASE: stddb
+      MYSQL_USER: user1
+      MYSQL_PASSWORD: user1@123
+
+volumes:
+  nginxvol:
+    external: true
+    name: nginxvol
