@@ -1,90 +1,106 @@
-<div class="card records-card">
-      <div class="table-header">
-        <h2>Submitted Student Records (Browser Demo)</h2>
-        <button type="button" id="clearBtn" class="btn-clear">Clear All</button>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Student Name</th>
-              <th>Father's Name</th>
-              <th>Mother's Name</th>
-              <th>Phone</th>
-              <th>Qualification</th>
-              <th>Course</th>
-              <th>Address</th>
-              <th>Photo</th>
-              <th>Documents</th>
-            </tr>
-          </thead>
-          <tbody id="recordsBody"></tbody>
-        </table>
-      </div>
-      <div id="emptyNote" class="empty-note">Abhi tak koi form submit nahi hua hai.</div>
-    </div>
-
-    <div class="footer">IPST ACADEMY &bull; Deployed via Jenkins CI/CD</div>
-  </div>
-
-  <script>
-    const STORAGE_KEY = "ipst_academy_registrations";
-    const form = document.getElementById("studentForm");
-    const photoInput = document.getElementById("photoUpload");
-    const docInput = document.getElementById("docUpload");
-    const photoInfo = document.getElementById("photoInfo");
-    const docInfo = document.getElementById("docInfo");
-    const photoPreview = document.getElementById("photoPreview");
-    const successMsg = document.getElementById("successMsg");
-    const recordsBody = document.getElementById("recordsBody");
-    const emptyNote = document.getElementById("emptyNote");
-    const clearBtn = document.getElementById("clearBtn");
-
-    function formatSize(bytes) {
-      if (bytes < 1024) return bytes + " B";
-      if (bytes < 1048576) return (bytes / 1024).toFixed(1) + " KB";
-      return (bytes / 1048576).toFixed(2) + " MB";
+.sign-box {
+      width: 110px;
+      height: 44px;
+      border: 1px solid #7a8694;
+      background-color: #f8f9fa;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      color: #666666;
+      overflow: hidden;
     }
 
-    function resetFileUI() {
-      photoPreview.style.display = "none";
-      photoPreview.src = "";
-      photoInfo.textContent = "Passport size photo select karein";
-      docInfo.textContent = "Ek ya zyada documents select kar sakte ho";
+    .photo-box img,
+    .sign-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
     }
 
-    photoInput.addEventListener("change", function () {
-      const file = this.files[0];
-      if (!file) {
-        photoPreview.style.display = "none";
-        photoPreview.src = "";
-        photoInfo.textContent = "Passport size photo select karein";
-        return;
-      }
-      photoInfo.textContent = file.name + " (" + formatSize(file.size) + ")";
-      if (file.type && file.type.indexOf("image/") === 0) {
-        const reader = new FileReader();
-        reader.onload = function (ev) {
-          photoPreview.src = ev.target.result;
-          photoPreview.style.display = "block";
-        };
-        reader.readAsDataURL(file);
-      }
-    });
+    .file-note {
+      font-size: 11px;
+      color: #4a5568;
+      margin-top: 3px;
+    }
 
-    docInput.addEventListener("change", function () {
-      if (!this.files.length) {
-        docInfo.textContent = "Ek ya zyada documents select kar sakte ho";
-        return;
-      }
-      const names = Array.from(this.files).map(function (f) {
-        return f.name + " (" + formatSize(f.size) + ")";
-      });
-      docInfo.textContent = names.join(", ");
-    });
+    .declaration-text {
+      font-size: 12px;
+      line-height: 1.5;
+      background-color: #f9fafb;
+      border: 1px solid #cbd2d9;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
 
-    form.addEventListener("reset", resetFileUI);
+    .declaration-check {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      cursor: pointer;
+    }
 
-    function loadRecords() {
-      try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    .declaration-check input {
+      margin-top: 2px;
+    }
+
+    .captcha-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+
+    .captcha-code {
+      display: inline-block;
+      min-width: 126px;
+      padding: 7px 14px;
+      background: repeating-linear-gradient(
+        45deg,
+        #e5ecf6,
+        #e5ecf6 6px,
+        #d4dfee 6px,
+        #d4dfee 12px
+      );
+      border: 1px solid #6b7c93;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 4px;
+      color: #0b2d69;
+      text-align: center;
+      user-select: none;
+    }
+
+    .captcha-input {
+      width: 170px !important;
+      text-transform: uppercase;
+      font-weight: 700;
+      letter-spacing: 2px;
+    }
+
+    .btn-small {
+      padding: 6px 10px;
+      font-size: 12px;
+      background-color: #e2e8f0;
+      border: 1px solid #8c98a4;
+      color: #1a202c;
+      cursor: pointer;
+      border-radius: 2px;
+    }
+
+    .error-text {
+      color: #c62828;
+      font-size: 12px;
+      font-weight: 700;
+      margin-top: 6px;
+      display: none;
+    }
+
+    .action-bar {
