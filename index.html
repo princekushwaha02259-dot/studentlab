@@ -1,175 +1,90 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Student Registration Form</title>
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: "Segoe UI", Arial, sans-serif;
+<div class="card records-card">
+      <div class="table-header">
+        <h2>Submitted Student Records (Browser Demo)</h2>
+        <button type="button" id="clearBtn" class="btn-clear">Clear All</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Student Name</th>
+              <th>Father's Name</th>
+              <th>Mother's Name</th>
+              <th>Phone</th>
+              <th>Qualification</th>
+              <th>Course</th>
+              <th>Address</th>
+              <th>Photo</th>
+              <th>Documents</th>
+            </tr>
+          </thead>
+          <tbody id="recordsBody"></tbody>
+        </table>
+      </div>
+      <div id="emptyNote" class="empty-note">Abhi tak koi form submit nahi hua hai.</div>
+    </div>
+
+    <div class="footer">IPST ACADEMY &bull; Deployed via Jenkins CI/CD</div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "ipst_academy_registrations";
+    const form = document.getElementById("studentForm");
+    const photoInput = document.getElementById("photoUpload");
+    const docInput = document.getElementById("docUpload");
+    const photoInfo = document.getElementById("photoInfo");
+    const docInfo = document.getElementById("docInfo");
+    const photoPreview = document.getElementById("photoPreview");
+    const successMsg = document.getElementById("successMsg");
+    const recordsBody = document.getElementById("recordsBody");
+    const emptyNote = document.getElementById("emptyNote");
+    const clearBtn = document.getElementById("clearBtn");
+
+    function formatSize(bytes) {
+      if (bytes < 1024) return bytes + " B";
+      if (bytes < 1048576) return (bytes / 1024).toFixed(1) + " KB";
+      return (bytes / 1048576).toFixed(2) + " MB";
     }
 
-    body {
-      min-height: 100vh;
-      background: linear-gradient(135deg, #1e3c72, #2a5298);
-      padding: 32px 16px;
-      color: #1f2937;
+    function resetFileUI() {
+      photoPreview.style.display = "none";
+      photoPreview.src = "";
+      photoInfo.textContent = "Passport size photo select karein";
+      docInfo.textContent = "Ek ya zyada documents select kar sakte ho";
     }
 
-    .container {
-      max-width: 680px;
-      margin: 0 auto;
-    }
-
-    .card {
-      background: #ffffff;
-      border-radius: 14px;
-      padding: 28px 30px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
-      margin-bottom: 24px;
-    }
-
-    .header {
-      text-align: center;
-      margin-bottom: 24px;
-      border-bottom: 2px solid #e5e7eb;
-      padding-bottom: 14px;
-    }
-
-    .header h1 {
-      font-size: 24px;
-      color: #1e3c72;
-      margin-bottom: 6px;
-    }
-
-    .header p {
-      font-size: 13px;
-      color: #6b7280;
-    }
-
-    .row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 16px;
-    }
-
-    @media (max-width: 580px) {
-      .row {
-        grid-template-columns: 1fr;
+    photoInput.addEventListener("change", function () {
+      const file = this.files[0];
+      if (!file) {
+        photoPreview.style.display = "none";
+        photoPreview.src = "";
+        photoInfo.textContent = "Passport size photo select karein";
+        return;
       }
-      .card {
-        padding: 22px 18px;
+      photoInfo.textContent = file.name + " (" + formatSize(file.size) + ")";
+      if (file.type && file.type.indexOf("image/") === 0) {
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          photoPreview.src = ev.target.result;
+          photoPreview.style.display = "block";
+        };
+        reader.readAsDataURL(file);
       }
-    }
+    });
 
-    .form-group {
-      margin-bottom: 16px;
-    }
+    docInput.addEventListener("change", function () {
+      if (!this.files.length) {
+        docInfo.textContent = "Ek ya zyada documents select kar sakte ho";
+        return;
+      }
+      const names = Array.from(this.files).map(function (f) {
+        return f.name + " (" + formatSize(f.size) + ")";
+      });
+      docInfo.textContent = names.join(", ");
+    });
 
-    label {
-      display: block;
-      font-size: 13px;
-      font-weight: 600;
-      margin-bottom: 6px;
-      color: #374151;
-    }
+    form.addEventListener("reset", resetFileUI);
 
-    .required {
-      color: #dc2626;
-    }
-
-    input[type="text"],
-    input[type="email"],
-    input[type="tel"],
-    input[type="date"],
-    select,
-    textarea {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      font-size: 14px;
-      background: #f8fafc;
-      transition: border-color 0.2s, box-shadow 0.2s;
-    }
-
-    input:focus,
-    select:focus,
-    textarea:focus {
-      outline: none;
-      border-color: #2563eb;
-      background: #ffffff;
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
-    }
-
-    textarea {
-      resize: vertical;
-      min-height: 78px;
-    }
-
-    .radio-group {
-      display: flex;
-      gap: 18px;
-      align-items: center;
-      padding: 9px 0;
-      flex-wrap: wrap;
-    }
-
-    .radio-group label {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      margin-bottom: 0;
-      font-weight: 500;
-      cursor: pointer;
-    }
-
-    .checkbox-group {
-      display: flex;
-      align-items: flex-start;
-      gap: 8px;
-      margin: 10px 0 20px;
-      font-size: 13px;
-      color: #4b5563;
-    }
-
-    .checkbox-group input {
-      margin-top: 3px;
-      cursor: pointer;
-    }
-
-    .checkbox-group label {
-      margin: 0;
-      font-weight: 400;
-      cursor: pointer;
-    }
-
-    .btn-group {
-      display: flex;
-      gap: 12px;
-    }
-
-    button {
-      flex: 1;
-      padding: 11px 16px;
-      border: none;
-      border-radius: 8px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: opacity 0.2s, transform 0.1s;
-    }
-
-    button:active {
-      transform: scale(0.99);
-    }
-
-    .btn-submit {
-      background: #1e40af;
-      color: #ffffff;
-    }
-
-    .btn-submit:hover {
+    function loadRecords() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
